@@ -16,6 +16,8 @@
             --input-bg: #ffffff;
             --input-border: #cccccc;
             --option-hover: #f9fafb;
+            --live-bg: #f0f4f8;
+            --live-border: #d9e2ec;
             --result-bg: #eef4ff;
             --result-border: #cce0ff;
             --result-label: #4a6b9c;
@@ -35,6 +37,8 @@
             --input-bg: #2a2a2a;
             --input-border: #444444;
             --option-hover: #282828;
+            --live-bg: #181c20;
+            --live-border: #2c333a;
             --result-bg: #1a2634;
             --result-border: #2a3f54;
             --result-label: #8ab4f8;
@@ -50,18 +54,20 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
+            padding: 16px;
+            box-sizing: border-box;
             transition: background-color 0.25s, color 0.25s;
         }
 
         .container {
             background: var(--bg-container);
-            padding: 30px;
+            padding: 26px;
             border-radius: 12px;
             box-shadow: var(--shadow);
             width: 100%;
-            max-width: 380px;
+            max-width: 390px;
             text-align: center;
             transition: background-color 0.25s, box-shadow 0.25s;
         }
@@ -70,7 +76,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         h2 {
@@ -94,8 +100,73 @@
             border-color: var(--accent-color);
         }
 
-        .form-group {
+        .live-box {
+            background-color: var(--live-bg);
+            border: 1px solid var(--live-border);
+            border-radius: 10px;
+            padding: 12px 14px;
             margin-bottom: 20px;
+            text-align: left;
+            transition: background-color 0.25s, border-color 0.25s;
+        }
+
+        .live-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .live-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-label);
+        }
+
+        .live-local-time {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .live-zones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .live-zone-card {
+            background: var(--bg-container);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+
+        .live-zone-name {
+            font-size: 12px;
+            color: var(--text-label);
+            margin-bottom: 2px;
+        }
+
+        .live-zone-time {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent-color);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .live-zone-shift {
+            font-size: 11px;
+            color: var(--shift-color);
+            min-height: 14px;
+            margin-top: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
             text-align: left;
         }
 
@@ -152,7 +223,7 @@
         }
 
         .result-box {
-            margin-top: 25px;
+            margin-top: 20px;
             padding: 15px;
             background-color: var(--result-bg);
             border-radius: 8px;
@@ -170,6 +241,7 @@
             font-size: 32px;
             font-weight: bold;
             color: var(--accent-color);
+            font-variant-numeric: tabular-nums;
         }
 
         .day-shift {
@@ -186,6 +258,25 @@
     <div class="header">
         <h2>Конвертер времени</h2>
         <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Переключить тему">☀️ Светлая</button>
+    </div>
+
+    <div class="live-box">
+        <div class="live-header">
+            <span class="live-title">Время на устройстве (24ч):</span>
+            <span class="live-local-time" id="localDeviceTime">--:--:--</span>
+        </div>
+        <div class="live-zones">
+            <div class="live-zone-card">
+                <div class="live-zone-name">Украина (+7ч)</div>
+                <div class="live-zone-time" id="liveUaTime">--:--</div>
+                <div class="live-zone-shift" id="liveUaShift"></div>
+            </div>
+            <div class="live-zone-card">
+                <div class="live-zone-name">Америка (-7ч)</div>
+                <div class="live-zone-time" id="liveUsTime">--:--</div>
+                <div class="live-zone-shift" id="liveUsShift"></div>
+            </div>
+        </div>
     </div>
     
     <div class="form-group">
@@ -230,6 +321,43 @@
         }
     }
 
+    function shiftHours24(baseHours, deltaHours) {
+        let hours = baseHours + deltaHours;
+        let shiftText = "";
+
+        if (hours >= 24) {
+            hours -= 24;
+            shiftText = "(следующий день)";
+        } else if (hours < 0) {
+            hours += 24;
+            shiftText = "(предыдущий день)";
+        }
+
+        return {
+            formattedHours: String(hours).padStart(2, '0'),
+            shiftText
+        };
+    }
+
+    function updateDeviceLiveClock() {
+        const now = new Date();
+        const hours = now.getHours();
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+
+        document.getElementById('localDeviceTime').textContent =
+            `${String(hours).padStart(2, '0')}:${minutes}:${seconds}`;
+
+        const ua = shiftHours24(hours, 7);
+        const us = shiftHours24(hours, -7);
+
+        document.getElementById('liveUaTime').textContent = `${ua.formattedHours}:${minutes}`;
+        document.getElementById('liveUaShift').textContent = ua.shiftText;
+
+        document.getElementById('liveUsTime').textContent = `${us.formattedHours}:${minutes}`;
+        document.getElementById('liveUsShift').textContent = us.shiftText;
+    }
+
     function calculateTime() {
         const timeInput = document.getElementById('timeInput').value;
         const resultDisplay = document.getElementById('resultDisplay');
@@ -254,31 +382,21 @@
         }
 
         const [hoursStr, minutesStr] = timeInput.split(':');
-        let hours = parseInt(hoursStr, 10);
+        const baseHours = parseInt(hoursStr, 10);
         const minutes = minutesStr;
-        let shiftText = "";
 
-        if (targetZone === 'US') {
-            hours -= 7;
-            if (hours < 0) {
-                hours += 24;
-                shiftText = "(предыдущий день)";
-            }
-        } else if (targetZone === 'UA') {
-            hours += 7;
-            if (hours >= 24) {
-                hours -= 24;
-                shiftText = "(следующий день)";
-            }
-        }
-
-        const formattedHours = String(hours).padStart(2, '0');
+        const delta = targetZone === 'US' ? -7 : 7;
+        const { formattedHours, shiftText } = shiftHours24(baseHours, delta);
 
         resultDisplay.textContent = `${formattedHours}:${minutes}`;
         dayShiftDisplay.textContent = shiftText;
     }
 
-    window.onload = calculateTime;
+    window.onload = function() {
+        updateDeviceLiveClock();
+        setInterval(updateDeviceLiveClock, 1000);
+        calculateTime();
+    };
 </script>
 
 </body>
