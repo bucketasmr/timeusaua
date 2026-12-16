@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конвертер времени (UA ⇄ US)</title>
+    <style>
+        /* Светлая тема (переменные) */
+        :root {
+            --bg-body: #f4f6f9;
+            --bg-container: #ffffff;
+            --text-main: #1a1a1a;
+            --text-label: #444444;
+            --accent-color: #0056b3;
+            --border-color: #e0e0e0;
+            --input-bg: #ffffff;
+            --input-border: #cccccc;
+            --option-hover: #f9fafb;
+            --result-bg: #eef4ff;
+            --result-border: #cce0ff;
+            --result-label: #4a6b9c;
+            --shift-color: #d9534f;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --color-scheme: light;
+        }
+
+        /* Темная тема (активна по умолчанию) */
+        body.dark-theme {
+            --bg-body: #121212;
+            --bg-container: #1e1e1e;
+            --text-main: #f0f0f0;
+            --text-label: #bbbbbb;
+            --accent-color: #66b2ff;
+            --border-color: #333333;
+            --input-bg: #2a2a2a;
+            --input-border: #444444;
+            --option-hover: #282828;
+            --result-bg: #1a2634;
+            --result-border: #2a3f54;
+            --result-label: #8ab4f8;
+            --shift-color: #ff6b6b;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            --color-scheme: dark;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        .container {
+            background: var(--bg-container);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            transition: background-color 0.25s, box-shadow 0.25s;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 20px;
+            color: var(--text-main);
+        }
+
+        .theme-toggle {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label.title {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-label);
+        }
+
+        .direction-badge {
+            color: var(--accent-color);
+        }
+
+        input[type="time"] {
+            width: 100%;
+            padding: 10px;
+            font-size: 18px;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            box-sizing: border-box;
+            text-align: center;
+            color-scheme: var(--color-scheme);
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .radio-option:hover {
+            background-color: var(--option-hover);
+            border-color: var(--accent-color);
+        }
+
+        .radio-option input {
+            margin-right: 10px;
+            transform: scale(1.2);
+            accent-color: var(--accent-color);
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: var(--result-bg);
+            border-radius: 8px;
+            border: 1px solid var(--result-border);
+            transition: background-color 0.25s, border-color 0.25s;
+        }
+
+        .result-label {
+            font-size: 13px;
+            color: var(--result-label);
+            margin-bottom: 5px;
+        }
+
+        .result-time {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .day-shift {
+            font-size: 12px;
+            color: var(--shift-color);
+            margin-top: 4px;
+            height: 15px;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+
+<div class="container">
+    <div class="header">
+        <h2>Конвертер времени</h2>
+        <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Переключить тему">☀️ Светлая</button>
+    </div>
+    
+    <div class="form-group">
+        <label class="title" for="timeInput" id="inputLabel">
+            Введите время: <span class="direction-badge">Украинское → Американское</span> (24ч)
+        </label>
+        <input type="time" id="timeInput" value="12:00" onchange="calculateTime()" oninput="calculateTime()">
+    </div>
+
+    <div class="form-group">
+        <label class="title">Перевести в:</label>
+        <div class="radio-group">
+            <label class="radio-option">
+                <input type="radio" name="targetZone" value="US" checked onchange="calculateTime()">
+                <span>Американское время (-7 часов)</span>
+            </label>
+            <label class="radio-option">
+                <input type="radio" name="targetZone" value="UA" onchange="calculateTime()">
+                <span>Украинское время (+7 часов)</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="result-box">
+        <div class="result-label" id="resultLabel">Американское время:</div>
+        <div class="result-time" id="resultDisplay">05:00</div>
+        <div class="day-shift" id="dayShift"></div>
+    </div>
+</div>
+
+<script>
+    function toggleTheme() {
+        const body = document.body;
+        const themeBtn = document.getElementById('themeBtn');
+        
+        body.classList.toggle('dark-theme');
+        
+        if (body.classList.contains('dark-theme')) {
+            themeBtn.textContent = '☀️ Светлая';
+        } else {
+            themeBtn.textContent = '🌙 Тёмная';
+        }
+    }
+
+    function calculateTime() {
+        const timeInput = document.getElementById('timeInput').value;
+        const resultDisplay = document.getElementById('resultDisplay');
+        const dayShiftDisplay = document.getElementById('dayShift');
+        const inputLabel = document.getElementById('inputLabel');
+        const resultLabel = document.getElementById('resultLabel');
+        
+        const targetZone = document.querySelector('input[name="targetZone"]:checked').value;
+
+        if (targetZone === 'US') {
+            inputLabel.innerHTML = 'Введите время: <span class="direction-badge">Украинское → Американское</span> (24ч)';
+            resultLabel.textContent = 'Американское время:';
+        } else {
+            inputLabel.innerHTML = 'Введите время: <span class="direction-badge">Американское → Украинское</span> (24ч)';
+            resultLabel.textContent = 'Украинское время:';
+        }
+
+        if (!timeInput) {
+            resultDisplay.textContent = "--:--";
+            dayShiftDisplay.textContent = "";
+            return;
+        }
+
+        const [hoursStr, minutesStr] = timeInput.split(':');
+        let hours = parseInt(hoursStr, 10);
+        const minutes = minutesStr;
+        let shiftText = "";
+
+        if (targetZone === 'US') {
+            hours -= 7;
+            if (hours < 0) {
+                hours += 24;
+                shiftText = "(предыдущий день)";
+            }
+        } else if (targetZone === 'UA') {
+            hours += 7;
+            if (hours >= 24) {
+                hours -= 24;
+                shiftText = "(следующий день)";
+            }
+        }
+
+        const formattedHours = String(hours).padStart(2, '0');
+
+        resultDisplay.textContent = `${formattedHours}:${minutes}`;
+        dayShiftDisplay.textContent = shiftText;
+    }
+
+    window.onload = calculateTime;
+</script>
+
+</body>
+</html>
