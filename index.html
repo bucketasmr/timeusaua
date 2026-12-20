@@ -22,6 +22,9 @@
             --result-border: #cce0ff;
             --result-label: #4a6b9c;
             --shift-color: #d9534f;
+            --clock-face: #ffffff;
+            --clock-tick: #444444;
+            --clock-hand: #1a1a1a;
             --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
             --color-scheme: light;
         }
@@ -43,6 +46,9 @@
             --result-border: #2a3f54;
             --result-label: #8ab4f8;
             --shift-color: #ff6b6b;
+            --clock-face: #1e2329;
+            --clock-tick: #9aa5b1;
+            --clock-hand: #f0f0f0;
             --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
             --color-scheme: dark;
         }
@@ -67,7 +73,7 @@
             border-radius: 12px;
             box-shadow: var(--shadow);
             width: 100%;
-            max-width: 390px;
+            max-width: 440px;
             text-align: center;
             transition: background-color 0.25s, box-shadow 0.25s;
         }
@@ -113,7 +119,8 @@
         .live-header {
             display: flex;
             justify-content: space-between;
-            align-items: baseline;
+            align-items: center;
+            gap: 10px;
             margin-bottom: 10px;
             padding-bottom: 8px;
             border-bottom: 1px solid var(--border-color);
@@ -123,6 +130,12 @@
             font-size: 12px;
             font-weight: 600;
             color: var(--text-label);
+        }
+
+        .live-device-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .live-local-time {
@@ -148,7 +161,14 @@
         .live-zone-name {
             font-size: 12px;
             color: var(--text-label);
-            margin-bottom: 2px;
+            margin-bottom: 4px;
+        }
+
+        .live-zone-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
         }
 
         .live-zone-time {
@@ -163,6 +183,44 @@
             color: var(--shift-color);
             min-height: 14px;
             margin-top: 2px;
+        }
+
+        .analog-clock {
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .clock-face {
+            fill: var(--clock-face);
+            stroke: var(--border-color);
+            stroke-width: 2;
+        }
+
+        .clock-tick {
+            stroke: var(--clock-tick);
+            stroke-linecap: round;
+        }
+
+        .clock-hour {
+            stroke: var(--clock-hand);
+            stroke-width: 2.6;
+            stroke-linecap: round;
+        }
+
+        .clock-minute {
+            stroke: var(--accent-color);
+            stroke-width: 2;
+            stroke-linecap: round;
+        }
+
+        .clock-second {
+            stroke: var(--shift-color);
+            stroke-width: 1.2;
+            stroke-linecap: round;
+        }
+
+        .clock-center {
+            fill: var(--accent-color);
         }
 
         .form-group {
@@ -263,17 +321,45 @@
     <div class="live-box">
         <div class="live-header">
             <span class="live-title">Время на устройстве (24ч):</span>
-            <span class="live-local-time" id="localDeviceTime">--:--:--</span>
+            <div class="live-device-right">
+                <span class="live-local-time" id="localDeviceTime">--:--:--</span>
+                <svg class="analog-clock" id="clockDevice" width="38" height="38" viewBox="0 0 60 60" aria-hidden="true">
+                    <circle class="clock-face" cx="30" cy="30" r="27"></circle>
+                    <g class="clock-ticks"></g>
+                    <line class="clock-hour" x1="30" y1="30" x2="30" y2="17"></line>
+                    <line class="clock-minute" x1="30" y1="30" x2="30" y2="11"></line>
+                    <line class="clock-second" x1="30" y1="34" x2="30" y2="9"></line>
+                    <circle class="clock-center" cx="30" cy="30" r="2.5"></circle>
+                </svg>
+            </div>
         </div>
         <div class="live-zones">
             <div class="live-zone-card">
                 <div class="live-zone-name">Украина (+7ч)</div>
-                <div class="live-zone-time" id="liveUaTime">--:--</div>
+                <div class="live-zone-row">
+                    <div class="live-zone-time" id="liveUaTime">--:--</div>
+                    <svg class="analog-clock" id="clockUa" width="44" height="44" viewBox="0 0 60 60" aria-hidden="true">
+                        <circle class="clock-face" cx="30" cy="30" r="27"></circle>
+                        <g class="clock-ticks"></g>
+                        <line class="clock-hour" x1="30" y1="30" x2="30" y2="17"></line>
+                        <line class="clock-minute" x1="30" y1="30" x2="30" y2="11"></line>
+                        <circle class="clock-center" cx="30" cy="30" r="2.5"></circle>
+                    </svg>
+                </div>
                 <div class="live-zone-shift" id="liveUaShift"></div>
             </div>
             <div class="live-zone-card">
                 <div class="live-zone-name">Америка (-7ч)</div>
-                <div class="live-zone-time" id="liveUsTime">--:--</div>
+                <div class="live-zone-row">
+                    <div class="live-zone-time" id="liveUsTime">--:--</div>
+                    <svg class="analog-clock" id="clockUs" width="44" height="44" viewBox="0 0 60 60" aria-hidden="true">
+                        <circle class="clock-face" cx="30" cy="30" r="27"></circle>
+                        <g class="clock-ticks"></g>
+                        <line class="clock-hour" x1="30" y1="30" x2="30" y2="17"></line>
+                        <line class="clock-minute" x1="30" y1="30" x2="30" y2="11"></line>
+                        <circle class="clock-center" cx="30" cy="30" r="2.5"></circle>
+                    </svg>
+                </div>
                 <div class="live-zone-shift" id="liveUsShift"></div>
             </div>
         </div>
@@ -308,6 +394,51 @@
 </div>
 
 <script>
+    function initClockTicks() {
+        const groups = document.querySelectorAll('.clock-ticks');
+        groups.forEach((group) => {
+            group.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * 30 * Math.PI) / 180;
+                const isMajor = i % 3 === 0;
+                const innerR = isMajor ? 20.5 : 22.5;
+                const outerR = 25;
+                const x1 = 30 + innerR * Math.sin(angle);
+                const y1 = 30 - innerR * Math.cos(angle);
+                const x2 = 30 + outerR * Math.sin(angle);
+                const y2 = 30 - outerR * Math.cos(angle);
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('class', 'clock-tick');
+                line.setAttribute('x1', x1.toFixed(2));
+                line.setAttribute('y1', y1.toFixed(2));
+                line.setAttribute('x2', x2.toFixed(2));
+                line.setAttribute('y2', y2.toFixed(2));
+                line.setAttribute('stroke-width', isMajor ? '2' : '1.1');
+                group.appendChild(line);
+            }
+        });
+    }
+
+    function setHandAngle(lineEl, angleDeg) {
+        if (!lineEl) return;
+        lineEl.setAttribute('transform', `rotate(${angleDeg} 30 30)`);
+    }
+
+    function updateAnalogClock(clockId, hours24, minutes, seconds = 0) {
+        const clock = document.getElementById(clockId);
+        if (!clock) return;
+
+        const hour12 = hours24 % 12;
+        const minuteAngle = minutes * 6 + seconds * 0.1;
+        const hourAngle = hour12 * 30 + minutes * 0.5 + seconds * (0.5 / 60);
+        const secondAngle = seconds * 6;
+
+        setHandAngle(clock.querySelector('.clock-hour'), hourAngle);
+        setHandAngle(clock.querySelector('.clock-minute'), minuteAngle);
+        setHandAngle(clock.querySelector('.clock-second'), secondAngle);
+    }
+
     function toggleTheme() {
         const body = document.body;
         const themeBtn = document.getElementById('themeBtn');
@@ -334,6 +465,7 @@
         }
 
         return {
+            hours,
             formattedHours: String(hours).padStart(2, '0'),
             shiftText
         };
@@ -342,20 +474,25 @@
     function updateDeviceLiveClock() {
         const now = new Date();
         const hours = now.getHours();
-        const minutes = String(now.getMinutes()).padStart(2, '0');
-        const seconds = String(now.getSeconds()).padStart(2, '0');
+        const minutesNum = now.getMinutes();
+        const secondsNum = now.getSeconds();
+        const minutes = String(minutesNum).padStart(2, '0');
+        const seconds = String(secondsNum).padStart(2, '0');
 
         document.getElementById('localDeviceTime').textContent =
             `${String(hours).padStart(2, '0')}:${minutes}:${seconds}`;
+        updateAnalogClock('clockDevice', hours, minutesNum, secondsNum);
 
         const ua = shiftHours24(hours, 7);
         const us = shiftHours24(hours, -7);
 
         document.getElementById('liveUaTime').textContent = `${ua.formattedHours}:${minutes}`;
         document.getElementById('liveUaShift').textContent = ua.shiftText;
+        updateAnalogClock('clockUa', ua.hours, minutesNum, secondsNum);
 
         document.getElementById('liveUsTime').textContent = `${us.formattedHours}:${minutes}`;
         document.getElementById('liveUsShift').textContent = us.shiftText;
+        updateAnalogClock('clockUs', us.hours, minutesNum, secondsNum);
     }
 
     function calculateTime() {
@@ -393,6 +530,7 @@
     }
 
     window.onload = function() {
+        initClockTicks();
         updateDeviceLiveClock();
         setInterval(updateDeviceLiveClock, 1000);
         calculateTime();
